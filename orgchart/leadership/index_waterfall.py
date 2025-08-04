@@ -18,7 +18,20 @@ from library.logger import logger
 
 #changes made by me on the lines 21 ,761-763 , 848, 388,703
 # slack notifier
-from slack_notifier import SlackNotifier
+from pathlib import Path
+from dotenv import load_dotenv
+import os
+
+dotenv_path = Path(__file__).resolve().parents[2] / 'config' / '.env'
+load_dotenv(dotenv_path=dotenv_path)
+
+SLACK_WEBHOOK = os.getenv("SLACK_WEBHOOK")
+
+if not SLACK_WEBHOOK:
+    raise ValueError("SLACK_WEBHOOK not found in .env or environment")
+
+from config.notifier_slack import SlackNotifier
+slack_notifier = SlackNotifier(SLACK_WEBHOOK)
 
 
 try:
@@ -556,6 +569,7 @@ def process_single_company(row_data, company_index, total_companies,
                             f"*Domain:* {company_domain}\n"
                             f"*Error:* {err_msg}"
                         )
+
                         import os
                         os._exit(1)
                 except json.JSONDecodeError:
@@ -763,9 +777,8 @@ def main():
     cli_args = parser.parse_args()
 
     # slack notifier - changes made by me
-    SLACK_WEBHOOK = "https://hooks.slack.com/services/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"
+    SLACK_WEBHOOK = os.getenv("SLACK_WEBHOOK")
     slack_notifier = SlackNotifier(SLACK_WEBHOOK)
-    #slack_notifier.send_message("[Leadership] Slack integration test:Notifications are live.")
 
     mongo_db_collection = None
     if MONGO_AVAILABLE:
