@@ -1,0 +1,7 @@
+tmp/
+pyenv/
+.venv/
+.DS_Store
+__pycache__
+.DS_Store
+config/
